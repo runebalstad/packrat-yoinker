@@ -30,6 +30,7 @@ State:  ~/.config/discord/packrat-state.json
 import asyncio
 import io
 import json
+import logging
 import os
 import random
 import re
@@ -120,6 +121,16 @@ TYPE_CHOICES = [
     app_commands.Choice(name="links", value="links"),
     app_commands.Choice(name="all", value="all"),
 ]
+
+# application emojis — owned by this app, usable in its own messages on any server
+RAT = {
+    "face":   "<rat_face:1583259222722748537>",
+    "yoink":  "<rat_yoink:1583259238615224402>",
+    "hoard":  "<rat_hoard:1583259225235398707>",
+    "love":   "<rat_love:1583259228662141080>",
+    "squeak": "<rat_squeak:1583259232583557170>",
+    "tax":    "<rat_tax:1583259235792191618>",
+}
 
 RAT_FACTS = [
     "A pack rat's hoard can weigh over 50 kg — heavier than the rat itself by far.",
@@ -298,9 +309,9 @@ async def do_export(dest, kind, channel, after=None, before=None, *,
     where = getattr(channel, "name", str(channel))
 
     if status_msg:
-        await status_msg.edit(content=f"⏳ Collecting **{kind}** from **{where}** …")
+        await status_msg.edit(content=f"{RAT['yoink']} Collecting **{kind}** from **{where}** …")
     else:
-        status_msg = await dest.send(f"⏳ Collecting **{kind}** from **{where}** …")
+        status_msg = await dest.send(f"{RAT['yoink']} Collecting **{kind}** from **{where}** …")
 
     links, files, manifest = [], [], []
     seen_att = set()
@@ -375,9 +386,10 @@ async def do_export(dest, kind, channel, after=None, before=None, *,
         extra.append(discord.File(discord.BytesIO(json.dumps(manifest, indent=1).encode()),
                                   filename=f"manifest-{stamp}.json"))
 
-    summary = (f"🐀 Yoink of **{kind}** from **{where}** done in {time.time()-t0:.0f}s\n"
+    summary = (f"{RAT['yoink']} Yoink of **{kind}** from **{where}** done in {time.time()-t0:.0f}s\n"
                f"• Re-uploaded: **{sent}** file(s)\n"
-               f"• Attachments listed: **{len(manifest)}**\n• Links: **{len(links)}**")
+               f"• Attachments listed: **{len(manifest)}**\n• Links: **{len(links)}**\n"
+               f"{RAT['hoard']} *The hoard grows…*")
     await dest.send(content=summary, files=extra or None)
     return summary
 
@@ -397,7 +409,7 @@ async def random_attachment_message(channel, img_only=True, cap=400):
 async def send_quote_like(place, title, msg):
     embed = discord.Embed(
         title=title,
-        description=(msg.content or "*<no text, just vibes>*")[:1000],
+        description=f"{RAT['squeak']} " + (msg.content or "*<no text, just vibes>*")[:1000],
         color=discord.Color.from_str("#5865F2"),
     )
     embed.set_author(name=str(msg.author), icon_url=msg.author.display_avatar.url)
@@ -487,7 +499,7 @@ async def handle_yoink(interaction, type, channel, after, before, limit, nest):
     if limit:
         MAX_FILES = limit
     try:
-        status = await dest.send("🐀 warming up…") if nest else None
+        status = await dest.send(f"{RAT['yoink']} warming up…") if nest else None
         result = await do_export(dest, type, target, dt_a, dt_b, status_msg=status)
     except discord.Forbidden:
         result = None
@@ -495,7 +507,7 @@ async def handle_yoink(interaction, type, channel, after, before, limit, nest):
     finally:
         MAX_FILES = old
     if result:
-        await interaction.followup.send("Done — delivered to your DMs 📬" if nest else "Done — results posted above. ✅")
+        await interaction.followup.send(f"Done — delivered to your DMs {RAT['love']}" if nest else "Done — results posted above. ✅")
 
 
 @bot.tree.command(name="yoink-user", description="Yoink everything a specific user posted")
@@ -511,7 +523,7 @@ async def slash_yoink_user(interaction: discord.Interaction, user: discord.User,
     global MAX_FILES
     old = MAX_FILES
     try:
-        status = await dest.send(f"🐀 stalking **{user}'s** post history…") if nest else None
+        status = await dest.send(f"{RAT['yoink']} stalking **{user}'s** post history…") if nest else None
         await do_export(dest, type, target, dt_a, None, author=user, status_msg=status)
     except discord.Forbidden:
         await interaction.followup.send("🔒 Could not DM you — enable DMs from server members.")
@@ -640,13 +652,13 @@ async def slash_rat_tax(interaction: discord.Interaction,
     target = channel or interaction.channel
     m = await random_attachment_message(target, img_only=True)
     if not m:
-        await interaction.followup.send("No images to tax here. The rat is disappointed. 🐀")
+        await interaction.followup.send(f"No images to tax here. The rat is disappointed. {RAT['face']}")
         return
     att = random.choice([a for a in m.attachments
                          if Path(a.filename).suffix.lower() in IMG_EXT])
     await interaction.channel.send(
-        content=f"🧾 **RAT TAX COLLECTED** — one image, taken from {m.author.mention}'s post. "
-                f"The rat thanks you for your cooperation. 🐀",
+        content=f"{RAT['tax']} **RAT TAX COLLECTED** — one image, taken from {m.author.mention}'s post. "
+                f"The rat thanks you for your cooperation.",
         files=[discord.File(io.BytesIO(await att.read()), filename=safe_name(att.filename))],
     )
     record_yoink(att.size, att.filename, getattr(target, "name", "?"))
@@ -670,7 +682,7 @@ async def slash_throwback(interaction: discord.Interaction,
     m = random.choice(cands)
     embed = discord.Embed(
         title=f"🕰️ *on this day — {m.created_at.strftime('%B %d, %Y')}:*",
-        description=(m.content or "*<just media>*")[:1000],
+        description=f"{RAT['love']} " + (m.content or "*<just media>*")[:1000],
         color=discord.Color.from_str("#5865F2"),
     )
     embed.set_author(name=str(m.author), icon_url=m.author.display_avatar.url)
@@ -684,7 +696,7 @@ async def slash_throwback(interaction: discord.Interaction,
 
 @bot.tree.command(name="rat-fact", description="A pack rat fact, as rats do")
 async def slash_rat_fact(interaction: discord.Interaction):
-    await interaction.response.send_message(f"🐀 **Rat fact:** {random.choice(RAT_FACTS)}")
+    await interaction.response.send_message(f"{RAT['squeak']} **Rat fact:** {random.choice(RAT_FACTS)}")
 
 
 @bot.tree.command(name="hoard", description="Show the rat's hoard statistics")
@@ -692,7 +704,7 @@ async def slash_hoard(interaction: discord.Interaction):
     mb = STATE["bytes_yoinked"] / 1024 / 1024
     big = STATE.get("biggest")
     lines = [
-        f"🐀 **THE HOARD of Packrat-yoinker**",
+        f"{RAT['hoard']} **THE HOARD of Packrat-yoinker**",
         f"• Items yoinked: **{STATE['files_yoinked']}**",
         f"• Hoard size: **{mb:.1f} MB**",
     ]
@@ -729,7 +741,7 @@ async def slash_yoink_daily(interaction: discord.Interaction,
                            "last_run": datetime.now(timezone.utc).strftime("%Y-%m-%d")})
     save_state()
     await interaction.response.send_message(
-        f"🌙 The rat will raid **#{channel.name}** every night at {hour:02d}:00 UTC "
+        f"{RAT['yoink']} 🌙 The rat will raid **#{channel.name}** every night at {hour:02d}:00 UTC "
         f"and drop yesterday's loot here. Use `remove:true` to stop it.")
 
 
@@ -753,13 +765,13 @@ async def slash_yoink_watch(interaction: discord.Interaction,
                            "dest_id": str(interaction.channel_id)})
     save_state()
     await interaction.response.send_message(
-        f"👀 The rat now watches **#{channel.name}** — every image/video posted gets yoinked "
+        f"{RAT['squeak']} 👀 The rat now watches **#{channel.name}** — every image/video posted gets yoinked "
         f"into here live. Use `remove:true` to stop.")
 
 
 @bot.tree.command(name="ping", description="Check the rat is alive")
 async def slash_ping(interaction: discord.Interaction):
-    await interaction.response.send_message(f"🏓 *rat noises* ({bot.latency*1000:.0f} ms)", ephemeral=True)
+    await interaction.response.send_message(f"🏓 {RAT['face']} *rat noises* ({bot.latency*1000:.0f} ms)", ephemeral=True)
 
 # ---------------------------------------------------------------- message events
 
@@ -777,7 +789,7 @@ async def on_message(message: discord.Message):
                             try:
                                 data = await att.read()
                                 await dest.send(
-                                    content=f"👀🐀 *yoink!* `{att.filename}` from {message.author.mention} in #{message.channel.name}",
+                                    content=f"{RAT['yoink']} *yoink!* `{att.filename}` from {message.author.mention} in #{message.channel.name}",
                                     files=[discord.File(io.BytesIO(data), filename=safe_name(att.filename))],
                                 )
                                 record_yoink(att.size, att.filename, f"#{message.channel.name}")
@@ -791,15 +803,15 @@ async def on_message(message: discord.Message):
     lower = content.lower()
 
     if lower.startswith("!ping"):
-        await message.channel.send(f"🏓 *rat noises* ({bot.latency*1000:.0f} ms)")
+        await message.channel.send(f"🏓 {RAT['face']} *rat noises* ({bot.latency*1000:.0f} ms)")
         return
     if lower.startswith("!rat-fact"):
-        await message.channel.send(f"🐀 **Rat fact:** {random.choice(RAT_FACTS)}")
+        await message.channel.send(f"{RAT['squeak']} **Rat fact:** {random.choice(RAT_FACTS)}")
         return
     if lower.startswith("!hoard"):
         mb = STATE["bytes_yoinked"] / 1024 / 1024
         await message.channel.send(
-            f"🐀 **THE HOARD**: {STATE['files_yoinked']} items, {mb:.1f} MB. "
+            f"{RAT['hoard']} **THE HOARD**: {STATE['files_yoinked']} items, {mb:.1f} MB. "
             f"{'Crown jewel: ' + STATE['biggest']['file'] if STATE.get('biggest') else 'Hoard under construction.'}")
         return
 
@@ -837,7 +849,7 @@ async def on_message(message: discord.Message):
             att = random.choice([a for a in m.attachments
                                  if Path(a.filename).suffix.lower() in IMG_EXT])
             await message.channel.send(
-                content=f"🧾 **RAT TAX COLLECTED** from {m.author.mention} 🐀",
+                content=f"{RAT['tax']} **RAT TAX COLLECTED** from {m.author.mention}",
                 files=[discord.File(io.BytesIO(await att.read()), filename=safe_name(att.filename))],
             )
             record_yoink(att.size, att.filename, getattr(ch, "name", "?"))
@@ -889,7 +901,6 @@ async def on_command_error(ctx, error):  # not using commands ext; silence
 def main():
     if not TOKEN:
         raise SystemExit(f"No token. Put DISCORD_BOT_TOKEN=… in {CONFIG_PATH} (chmod 600).")
-    import logging
     bot.run(TOKEN, log_level=logging.INFO)
 
 
