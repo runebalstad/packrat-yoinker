@@ -1,0 +1,18 @@
+[Unit]
+Description=Packrat-yoinker Discord bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# run as your own user, not root
+User=YOUR_USERNAME
+WorkingDirectory=/opt/packrat
+# token + settings live in a root-owned file: chmod 600 /etc/packrat.env
+EnvironmentFile=/etc/packrat.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/packrat/.venv/bin/python /opt/packrat/bot.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
