@@ -889,7 +889,8 @@ async def on_command_error(ctx, error):  # not using commands ext; silence
 def main():
     if not TOKEN:
         raise SystemExit(f"No token. Put DISCORD_BOT_TOKEN=… in {CONFIG_PATH} (chmod 600).")
-    bot.run(TOKEN, log_handler=None)
+    import logging
+    bot.run(TOKEN, log_level=logging.INFO)
 
 
 if __name__ == "__main__":
