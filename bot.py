@@ -183,14 +183,8 @@ class ExportBot(discord.Client):
         self.tree = app_commands.CommandTree(self)
 
     async def setup_hook(self):
-        for g in self.guilds:
-            try:
-                self.tree.copy_global_to(guild=g)
-                await self.tree.sync(guild=g)
-            except Exception as e:
-                print(f"[sync] failed for {g.name}: {e}")
         try:
-            await self.tree.sync()
+            await self.tree.sync()  # global only — guild sync caused duplicate commands
         except Exception as e:
             print(f"[sync] global failed: {e}")
         self.loop.create_task(self.daily_loop())
@@ -198,12 +192,7 @@ class ExportBot(discord.Client):
     async def on_ready(self):
         print(f"Logged in as {self.user} ({self.user.id}) in {len(self.guilds)} guild(s)")
 
-    async def on_guild_join(self, guild):
-        try:
-            self.tree.copy_global_to(guild=guild)
-            await self.tree.sync(guild=guild)
-        except Exception as e:
-            print(f"[sync] join {guild.name}: {e}")
+    # no guild sync on join: global commands are available everywhere automatically
 
     async def daily_loop(self):
         await self.wait_until_ready()
