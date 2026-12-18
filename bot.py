@@ -124,12 +124,12 @@ TYPE_CHOICES = [
 
 # application emojis — owned by this app, usable in its own messages on any server
 RAT = {
-    "face":   "<rat_face:1583259222722748537>",
-    "yoink":  "<rat_yoink:1583259238615224402>",
-    "hoard":  "<rat_hoard:1583259225235398707>",
-    "love":   "<rat_love:1583259228662141080>",
-    "squeak": "<rat_squeak:1583259232583557170>",
-    "tax":    "<rat_tax:1583259235792191618>",
+    "face":   "<:rat_face:1583259222722748537>",
+    "yoink":  "<:rat_yoink:1583259238615224402>",
+    "hoard":  "<:rat_hoard:1583259225235398707>",
+    "love":   "<:rat_love:1583259228662141080>",
+    "squeak": "<:rat_squeak:1583259232583557170>",
+    "tax":    "<:rat_tax:1583259235792191618>",
 }
 
 RAT_FACTS = [
