@@ -762,6 +762,36 @@ async def slash_yoink_watch(interaction: discord.Interaction,
 async def slash_ping(interaction: discord.Interaction):
     await interaction.response.send_message(f"🏓 {RAT['face']} *rat noises* ({bot.latency*1000:.0f} ms)", ephemeral=True)
 
+
+@bot.tree.command(name="about", description="All about Packrat-yoinker")
+async def slash_about(interaction: discord.Interaction):
+    mb = STATE["bytes_yoinked"] / 1024 / 1024
+    APP_ID = "1583162549757677670"
+    invite = f"https://discord.com/oauth2/authorize?client_id={APP_ID}&scope=bot+applications.commands&permissions=101376"
+    embed = discord.Embed(
+        title=f"{RAT['face']} Packrat-yoinker",
+        description=(
+            f"A pack rat that yoinks media out of channels — images, videos, files, links, "
+            f"whole forum sections — and posts them back as tidy hoards. {RAT['yoink']}\n\n"
+            f"{RAT['hoard']} **Currently hoarding:** {STATE['files_yoinked']} items ({mb:.1f} MB) "
+            f"across **{len(bot.guilds)}** server(s)\n"
+            f"{RAT['tax']} Exports are admin-only • nothing is stored server-side"
+        ),
+        color=0x5865F2,
+    )
+    embed.add_field(name="🔗 Links", value=(
+        f"[GitHub](https://github.com/runebalstad/packrat-yoinker) • "
+        f"[Website](https://packrat.runeball.no) • "
+        f"[ToS](https://packrat.runeball.no/tos) • "
+        f"[Privacy](https://packrat.runeball.no/privacy)"
+    ), inline=False)
+    embed.add_field(name=f"{RAT['squeak']} Add the rat to your server", value=(
+        f"[Invite link]({invite}) — needs *Manage Server* to accept"
+    ), inline=False)
+    embed.set_footer(text="Open source • MIT • rats are edible (allegedly)")
+    await interaction.response.send_message(embed=embed)
+
+
 # ---------------------------------------------------------------- message events
 
 @bot.event
