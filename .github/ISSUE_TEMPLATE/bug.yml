@@ -1,0 +1,33 @@
+name: Bug report
+description: Noe virker ikke som det skal
+title: "[Bug]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Hva skjedde?
+      description: Beskriv hva du gjorde, hva du forventet, og hva som skjedde i stedet.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Slik gjenskaper vi det
+      description: List opp stegene som fører til problemet.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Miljø
+      description: Ta med relevante versjoner, operativsystem, maskinvare eller nettleser.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logger eller skjermbilder
+      description: Lim inn relevante logger eller legg ved skjermbilder.
+      render: shell
