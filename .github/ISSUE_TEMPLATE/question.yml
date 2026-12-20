@@ -1,0 +1,18 @@
+name: Question
+description: Still et spørsmål eller be om hjelp
+title: "[Question]: "
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Hva lurer du på?
+      description: Skriv spørsmålet så konkret som mulig.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Relevant kontekst
+      description: Ta med hva du har prøvd, relevante versjoner og eventuelle feilmeldinger.
+    validations:
+      required: true
