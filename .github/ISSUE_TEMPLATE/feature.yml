@@ -1,0 +1,23 @@
+name: Feature request
+description: Foreslå noe nytt eller bedre
+title: "[Feature]: "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Hvilket behov løser dette?
+      description: Beskriv situasjonen og hvem som har nytte av endringen.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Forslag til løsning
+      description: Beskriv hvordan du mener dette kan fungere.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativer
+      description: Hvilke andre løsninger eller omveier har du vurdert?
